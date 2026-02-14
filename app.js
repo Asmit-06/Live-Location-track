@@ -8,10 +8,21 @@ const server = http.createServer(app);
 
 const io = socketio(server);
 app.set('view engine',"ejs")
- 
+app.use(express.static("public"))
+
+io.on('connection',(socket)=>{
+  socket.on("send-location",(data)=>{
+    io.emit("receive-location",{id:socket.id,...data})
+  })
+
+  socket.on("disconnected",(socket)=>{
+    io.emit("user-disconnected",socket.id)
+  })
+  console.log("connected")
+})
 
 app.get("/", (req, res) => {
-  res.send("hey there");
+  res.render("index")
 });
 
 server.listen(3000);
